@@ -3,7 +3,7 @@
 
   # OpenKaraoke Studio
 
-  **Turn a song you own into private, synchronized karaoke—entirely in your browser.**
+  **Separate vocals and instrumentals from your audio—entirely in your browser.**
 
   [![MIT License](https://img.shields.io/badge/license-MIT-d7ff52?style=flat-square&labelColor=171712)](LICENSE)
   ![No backend](https://img.shields.io/badge/backend-none-d7ff52?style=flat-square&labelColor=171712)
@@ -15,20 +15,17 @@
 
 ---
 
-OpenKaraoke Studio is a free, open-source, mobile-first karaoke creator built with Vite, React and TypeScript. Import an MP3/WAV, remove vocals locally, synchronize real lyrics, preview the result and export a standards-based MP4—without an account, subscription, paid API or mandatory server.
+OpenKaraoke Studio is a free, open-source browser-based audio separation tool built with Vite, React and TypeScript. Import a supported audio file and separate vocals from accompaniment locally, without an account, subscription, paid API or hosted inference. The project is under active development; vocal and instrumental separation are its primary supported workflow.
 
 > [!IMPORTANT]
-> Process only audio and lyrics you have permission to use. The project does not download songs or bypass streaming-service protections.
+> Process only audio you have permission to use. The project does not download songs or bypass streaming-service protections.
 
 ## What it does
 
 | Step | Capability |
 | --- | --- |
 | **1 · Upload** | Reads local MP3/WAV or browser-supported FLAC metadata, then runs `UVR-MDX-NET-Inst_HQ_3` locally to create instrumental + vocal WAV stems. |
-| **2 · Edit & preview** | Imports UTF-8 LRC, searches LRCLIB, supports manual timing and previews current/next synchronized lyrics. |
-| **3 · Download** | Creates H.264/AAC MP4 in portrait or landscape, plus instrumental WAV, vocal WAV and LRC downloads. |
-
-Malayalam, Tamil, Hindi, English and other Unicode scripts are preserved throughout the editor, player, LRC and canvas-rendered video.
+| **2 · Download** | Save the separated instrumental and vocal WAV stems. |
 
 ## How it stays private
 
@@ -37,18 +34,14 @@ flowchart LR
   A[Local song] --> B[Browser separator]
   B --> C[Instrumental WAV]
   B --> D[Vocal WAV]
-  C --> E[Karaoke player]
-  L[LRC / optional LRCLIB metadata] --> E
-  E --> F[Local H.264 + AAC MP4]
 ```
 
 - Audio uses local object URLs and never leaves the device.
 - There is no account, analytics, database or hosted inference.
-- LRCLIB lookup is optional and sends only title, optional artist and duration.
 - Model/runtime files are fetched on demand and cached locally.
-- Project text and settings persist locally; large audio stems remain session-only.
+- Settings persist locally; large audio stems remain session-only.
 
-## Mobile-safe processing
+## Mobile processing and limitations
 
 Mobile browsers have much lower per-tab memory limits than desktops. The app therefore:
 
@@ -61,27 +54,11 @@ Mobile browsers have much lower per-tab memory limits than desktops. The app the
 
 Keep the phone awake and the browser tab in the foreground. Mobile performance still depends on the browser, available RAM and thermal limits; real Android coverage is welcomed in [device reports](CONTRIBUTING.md#device-reports).
 
-## Lyrics: what is automatic
+## Current limitations
 
-- **LRCLIB:** ranked results, preferring word sync and then line sync.
-- **LRC import:** exact offline timestamps; recommended when available.
-- **Manual timing:** paste real lyrics and tap at each line start.
-- **Local Whisper draft:** optional review-first transcription from the isolated vocal stem.
-
-The application never silently fabricates lyrics or timestamps. Local Whisper output is explicitly a draft and can be inaccurate for singing, accents, overlapping voices and residual accompaniment.
-
-## Video export
-
-MP4 export uses Mediabunny, Canvas and WebCodecs:
-
-- Portrait: `720 × 1280`
-- Landscape: `1280 × 720`
-- Video: H.264/AVC
-- Audio: AAC
-- Timed line and word highlighting
-- Indic-script font fallbacks
-
-The generated file is parsed and checked for video/audio tracks, codecs, decodability and duration before success is shown. When WebCodecs support is missing, WAV + LRC downloads remain available.
+- Large or long audio files may fail on mobile browsers because of memory, processing and thermal constraints. Desktop Chromium is recommended for demanding files.
+- Separation quality and processing time vary with the source recording and device.
+- Lyric synchronization and the synchronized karaoke video workflow are experimental and are not currently supported features.
 
 ## Run locally
 
@@ -114,10 +91,9 @@ No environment variables, functions, database or paid service are required.
 
 ## Browser support
 
-- Current Chromium desktop provides the best separation/export experience.
+- Current Chromium desktop provides the best separation experience.
 - Android uses the conservative WASM mobile path.
 - iOS may terminate a backgrounded or memory-heavy tab; keep it foregrounded.
-- MP4 requires H.264 and AAC WebCodecs encoders.
 - FLAC support depends on the browser; use WAV or MP3 when unavailable.
 
 Unsupported capabilities produce an error or fallback—the app does not report fake success.
@@ -129,8 +105,6 @@ The application is licensed under [MIT](LICENSE). Important components and model
 - React + Vite + TypeScript
 - `web-audio-separation` + ONNX Runtime Web
 - UVR / MDX-Net pretrained separation models
-- Mediabunny (MPL-2.0)
-- Transformers.js for optional local draft transcription
 
 Contributions, reproducible bug reports and real-device results are welcome—see [CONTRIBUTING.md](CONTRIBUTING.md).
 
